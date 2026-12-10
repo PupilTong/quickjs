@@ -4280,7 +4280,7 @@ static no_inline int string_buffer_widen(StringBuffer *s, int size)
     str = js_realloc2(s->ctx, s->str, sizeof(JSString) + ((size_t)size << 1), &slack);
     if (!str)
         return string_buffer_set_error(s);
-    size += slack >> 1;
+    size = min_int(size + (slack >> 1), JS_STRING_LEN_MAX);
     for(i = s->len; i-- > 0;) {
         str->u.str16[i] = str->u.str8[i];
     }
