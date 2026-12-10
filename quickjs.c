@@ -53719,7 +53719,11 @@ static int json_quote_string(StringBuffer *b, const JSString *p)
     if (!p->is_wide_char) {
         const uint8_t *str = p->u.str8;
         i = json_find_escape8(str, 0, len);
-        if (i == len && !b->is_wide_char) {
+        /* b->len <= JS_STRING_LEN_MAX, so the length test cannot
+           overflow. A longer result takes the path below, which throws
+           "string too long". */
+        if (i == len && !b->is_wide_char &&
+            len <= JS_STRING_LEN_MAX - 2 - b->len) {
             uint8_t *q;
             if (b->len + len + 2 > b->size &&
                 string_buffer_realloc(b, b->len + len + 2, 0))
