@@ -4738,8 +4738,20 @@ const char *JS_ToCStringLen2(JSContext *ctx, size_t *plen, JSValueConst val1, BO
         if (!str_new)
             goto fail;
         q = str_new->u.str8;
-        for (pos = 0; pos < len; pos++) {
-            c = src[pos];
+        pos = 0;
+        while (pos < len) {
+            if (len - pos >= 8) {
+                /* copy 8 ASCII characters at once */
+                uint64_t v;
+                memcpy(&v, src + pos, 8);
+                if ((v & 0x8080808080808080) == 0) {
+                    memcpy(q, &v, 8);
+                    q += 8;
+                    pos += 8;
+                    continue;
+                }
+            }
+            c = src[pos++];
             if (c < 0x80) {
                 *q++ = c;
             } else {
@@ -4761,6 +4773,13 @@ const char *JS_ToCStringLen2(JSContext *ctx, size_t *plen, JSValueConst val1, BO
             c = src[pos++];
             if (c < 0x80) {
                 *q++ = c;
+            } else if (c < 0x800) {
+                *q++ = (c >> 6) | 0xc0;
+                *q++ = (c & 0x3f) | 0x80;
+            } else if (!is_surrogate(c)) {
+                *q++ = (c >> 12) | 0xe0;
+                *q++ = ((c >> 6) & 0x3f) | 0x80;
+                *q++ = (c & 0x3f) | 0x80;
             } else {
                 if (is_hi_surrogate(c)) {
                     if (pos < len && !cesu8) {
