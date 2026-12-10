@@ -53814,6 +53814,17 @@ static int js_json_quote_atom(JSContext *ctx, StringBuffer *b, JSAtom atom)
     return json_quote_string(b, ctx->rt->atom_array[atom]);
 }
 
+/* not inlined, so that its buffer is not in the frame of the recursive
+   js_json_to_str() */
+static no_inline int js_json_put_int32(StringBuffer *b, int32_t v)
+{
+    char buf[16];
+    size_t len;
+
+    len = i32toa(buf, v);
+    return string_buffer_write8(b, (const uint8_t *)buf, len);
+}
+
 /* same digits as JS_ToString() */
 static no_inline int js_json_put_float64(StringBuffer *b, double d)
 {
@@ -54190,11 +54201,7 @@ static int js_json_to_str(JSContext *ctx, JSONStringifyContext *jsc,
             return string_buffer_write8(jsc->b, (const uint8_t *)"null", 4);
         return js_json_put_float64(jsc->b, JS_VALUE_GET_FLOAT64(val));
     case JS_TAG_INT:
-        {
-            char buf[16];
-            size_t len1 = i32toa(buf, JS_VALUE_GET_INT(val));
-            return string_buffer_write8(jsc->b, (const uint8_t *)buf, len1);
-        }
+        return js_json_put_int32(jsc->b, JS_VALUE_GET_INT(val));
     case JS_TAG_BOOL:
         if (JS_VALUE_GET_BOOL(val))
             return string_buffer_write8(jsc->b, (const uint8_t *)"true", 4);
