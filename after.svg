@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="716" viewBox="0 0 1160 716" font-family="sans-serif" font-size="14">
+  <rect x="0" y="0" width="1160" height="716" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#444444"/>
+    </marker>
+    <marker id="greenarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2e7d32"/>
+    </marker>
+  </defs>
+
+  <text x="30" y="38" font-size="20" font-weight="bold" fill="#111111">After, at 59eb988: the wrapper's prologue holds "strip own source"</text>
+  <text x="30" y="62" fill="#555555">The directive applies to the function whose prologue holds it; every function defined inside still takes the runtime's flags</text>
+
+  <!-- module text -->
+  <rect x="30" y="86" width="1100" height="74" rx="6" fill="#f5f5f5" stroke="#9e9e9e"/>
+  <text x="44" y="110" font-family="monospace" font-size="13" fill="#333333">import { lynx, console, ... } from "bobcat:runtime"; ...                 (the preamble: the module's top level)</text>
+  <text x="44" y="134" font-family="monospace" font-size="13" fill="#111111">(function () { <tspan fill="#c62828" font-weight="bold">"strip own source";</tspan> &lt;card body: its own "use strict" may follow in the same prologue&gt;</text>
+  <text x="44" y="152" font-family="monospace" font-size="13" fill="#111111">})();</text>
+
+  <!-- parser column -->
+  <text x="30" y="194" font-size="15" font-weight="bold" fill="#111111">Parser (quickjs.c)</text>
+
+  <rect x="30" y="206" width="500" height="70" rx="6" fill="#ffffff" stroke="#c62828" stroke-width="2.5"/>
+  <circle cx="512" cy="216" r="13" fill="#c62828"/>
+  <text x="512" y="221" text-anchor="middle" fill="#ffffff" font-weight="bold">3</text>
+  <text x="44" y="228" font-family="monospace" font-size="13" fill="#111111">js_new_function_def()   (logic unchanged)</text>
+  <text x="44" y="248" fill="#333333">every function still starts with the runtime's flags; the two</text>
+  <text x="44" y="266" fill="#333333">fields become uint8_t bitfields, so TRUE reads back as 1</text>
+
+  <rect x="30" y="290" width="500" height="70" rx="6" fill="#ffffff" stroke="#c62828" stroke-width="2.5"/>
+  <circle cx="512" cy="300" r="13" fill="#c62828"/>
+  <text x="512" y="305" text-anchor="middle" fill="#ffffff" font-weight="bold">1</text>
+  <text x="44" y="312" font-family="monospace" font-size="13" fill="#111111">js_parse_directives()</text>
+  <text x="44" y="332" fill="#333333">"strip own source": s-&gt;cur_func-&gt;strip_source = TRUE,</text>
+  <text x="44" y="350" fill="#333333">for this function only, wherever it stands in the prologue</text>
+
+  <rect x="30" y="374" width="500" height="70" rx="6" fill="#ffffff" stroke="#757575"/>
+  <text x="44" y="396" font-family="monospace" font-size="13" fill="#111111">js_parse_function_decl2(), after the body</text>
+  <text x="44" y="416" fill="#2e7d32" font-weight="bold">the wrapper saves no source;</text>
+  <text x="44" y="434" fill="#333333">each nested function saves its own text, as before</text>
+
+  <rect x="30" y="458" width="500" height="88" rx="6" fill="#ffffff" stroke="#c62828" stroke-width="2.5"/>
+  <circle cx="512" cy="468" r="13" fill="#c62828"/>
+  <text x="512" y="473" text-anchor="middle" fill="#ffffff" font-weight="bold">2</text>
+  <text x="44" y="480" font-family="monospace" font-size="13" fill="#111111">js_parse_class()</text>
+  <text x="44" y="500" fill="#333333">stores the class text unless the constructor itself strips</text>
+  <text x="44" y="518" fill="#333333">its source (ctor_fd-&gt;strip_source): a class defined in the</text>
+  <text x="44" y="536" fill="#333333">wrapper keeps its text; without the directive, flags are equal</text>
+
+  <!-- outputs column -->
+  <text x="610" y="194" font-size="15" font-weight="bold" fill="#111111">What is kept</text>
+
+  <rect x="610" y="206" width="520" height="70" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+  <text x="624" y="228" fill="#111111" font-weight="bold">Realm memory</text>
+  <text x="624" y="248" fill="#333333">no copy of the body: function memory falls by the body's</text>
+  <text x="624" y="266" fill="#333333">length, to 1.0 to 1.2 KiB above the shape before the wrapper</text>
+
+  <rect x="610" y="290" width="520" height="70" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+  <text x="624" y="312" fill="#111111" font-weight="bold">Code cache artifact</text>
+  <text x="624" y="332" fill="#333333">JS_WriteObject() writes source length 0 for the wrapper:</text>
+  <text x="624" y="350" fill="#333333">the artifact falls by the body's length</text>
+
+  <rect x="610" y="374" width="520" height="70" rx="6" fill="#f5f5f5" stroke="#9e9e9e"/>
+  <text x="624" y="396" fill="#111111" font-weight="bold">Function.prototype.toString()</text>
+  <text x="624" y="416" fill="#333333">unchanged for every function a script can reach: functions,</text>
+  <text x="624" y="434" fill="#333333">classes, methods and arrows defined in the body</text>
+
+  <rect x="610" y="458" width="520" height="88" rx="6" fill="#ffffff" stroke="#757575"/>
+  <text x="624" y="480" fill="#111111" font-weight="bold">Saving per script (probe, 24 benchmark cards)</text>
+  <text x="624" y="500" fill="#333333">function memory and artifact each - the body's length:</text>
+  <text x="624" y="518" fill="#333333">hello-world 40.8 / 43.5 KiB (main / background script),</text>
+  <text x="624" y="536" fill="#333333">gallery 216.8 / 219.2 KiB</text>
+
+  <line x1="530" y1="409" x2="606" y2="241" stroke="#2e7d32" stroke-width="2" marker-end="url(#greenarrow)"/>
+  <line x1="530" y1="409" x2="606" y2="325" stroke="#2e7d32" stroke-width="2" marker-end="url(#greenarrow)"/>
+  <line x1="280" y1="276" x2="280" y2="288" stroke="#444444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="280" y1="360" x2="280" y2="372" stroke="#444444" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- unchanged -->
+  <rect x="30" y="566" width="1100" height="132" rx="6" fill="#ffffff" stroke="#757575" stroke-dasharray="6 4"/>
+  <text x="46" y="590" fill="#111111" font-weight="bold">Does not change</text>
+  <text x="46" y="612" fill="#333333">JS_SetStripInfo() and its flags; line and column numbers (strip_debug and pc2line are untouched); the bytecode format (BC_VERSION).</text>
+  <text x="46" y="634" fill="#333333">eval() and new Function() code compiled inside the wrapper; a directive at a script's or module's top level, which saves no source anyway.</text>
+  <text x="46" y="656" fill="#333333">A string with an escape, a longer string or a string that is not alone in its statement is not the directive, as for "use strict".</text>
+  <text x="46" y="684" fill="#555555">Red outline and number: what to review first, numbered as in Review focus. Green: the copy that is no longer kept.</text>
+</svg>

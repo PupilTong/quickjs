@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="660" viewBox="0 0 1160 660" font-family="sans-serif" font-size="14">
+  <rect x="0" y="0" width="1160" height="660" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#444444"/>
+    </marker>
+    <marker id="redarrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c62828"/>
+    </marker>
+  </defs>
+
+  <text x="30" y="38" font-size="20" font-weight="bold" fill="#111111">Before, at 6482953: every function keeps its source, the card wrapper's included</text>
+  <text x="30" y="62" fill="#555555">lynx-vello compiles each card script inside a function nested in a module, with the runtime's strip flags off (Function.prototype.toString() keeps working)</text>
+
+  <!-- module text -->
+  <rect x="30" y="86" width="1100" height="74" rx="6" fill="#f5f5f5" stroke="#9e9e9e"/>
+  <text x="44" y="110" font-family="monospace" font-size="13" fill="#333333">import { lynx, console, ... } from "bobcat:runtime"; ...                 (the preamble: the module's top level)</text>
+  <text x="44" y="134" font-family="monospace" font-size="13" fill="#111111"><tspan fill="#c62828" font-weight="bold">(function () { </tspan>&lt;card body: 41 to 221 KiB of minified script, its own functions and classes inside&gt;</text>
+  <text x="44" y="152" font-family="monospace" font-size="13" fill="#c62828" font-weight="bold">})();</text>
+
+  <!-- parser column -->
+  <text x="30" y="194" font-size="15" font-weight="bold" fill="#111111">Parser (quickjs.c)</text>
+
+  <rect x="30" y="206" width="500" height="70" rx="6" fill="#ffffff" stroke="#c62828" stroke-width="2.5"/>
+  <circle cx="512" cy="216" r="13" fill="#c62828"/>
+  <text x="512" y="221" text-anchor="middle" fill="#ffffff" font-weight="bold">3</text>
+  <text x="44" y="228" font-family="monospace" font-size="13" fill="#111111">js_new_function_def()</text>
+  <text x="44" y="248" fill="#333333">strip_source, strip_debug (one-bit BOOL bitfields) from</text>
+  <text x="44" y="266" fill="#333333">the runtime's flags, for the wrapper and every nested function</text>
+
+  <rect x="30" y="290" width="500" height="70" rx="6" fill="#ffffff" stroke="#c62828" stroke-width="2.5"/>
+  <circle cx="512" cy="300" r="13" fill="#c62828"/>
+  <text x="512" y="305" text-anchor="middle" fill="#ffffff" font-weight="bold">1</text>
+  <text x="44" y="312" font-family="monospace" font-size="13" fill="#111111">js_parse_directives()</text>
+  <text x="44" y="332" fill="#333333">knows only "use strict": no directive in a prologue</text>
+  <text x="44" y="350" fill="#333333">changes what a function saves of its source</text>
+
+  <rect x="30" y="374" width="500" height="70" rx="6" fill="#ffffff" stroke="#757575"/>
+  <text x="44" y="396" font-family="monospace" font-size="13" fill="#111111">js_parse_function_decl2(), after the body</text>
+  <text x="44" y="416" fill="#333333">fd-&gt;source = a copy of the function's text: for the</text>
+  <text x="44" y="434" fill="#c62828" font-weight="bold">wrapper, the whole card body again</text>
+
+  <rect x="30" y="458" width="500" height="88" rx="6" fill="#ffffff" stroke="#c62828" stroke-width="2.5"/>
+  <circle cx="512" cy="468" r="13" fill="#c62828"/>
+  <text x="512" y="473" text-anchor="middle" fill="#ffffff" font-weight="bold">2</text>
+  <text x="44" y="480" font-family="monospace" font-size="13" fill="#111111">js_parse_class()</text>
+  <text x="44" y="500" fill="#333333">stores the class text in its constructor unless the</text>
+  <text x="44" y="518" fill="#333333">enclosing function strips its source (fd-&gt;strip_source):</text>
+  <text x="44" y="536" fill="#333333">correct only while every function has the same flags</text>
+
+  <!-- outputs column -->
+  <text x="610" y="194" font-size="15" font-weight="bold" fill="#111111">Where the wrapper's source goes</text>
+
+  <rect x="610" y="206" width="520" height="70" rx="6" fill="#fdecea" stroke="#c62828" stroke-width="2"/>
+  <text x="624" y="228" fill="#111111" font-weight="bold">Realm memory</text>
+  <text x="624" y="248" fill="#333333">b-&gt;debug.source in the module function's constant pool,</text>
+  <text x="624" y="266" fill="#333333">freed by js_free_module_def() with the realm</text>
+
+  <rect x="610" y="290" width="520" height="70" rx="6" fill="#fdecea" stroke="#c62828" stroke-width="2"/>
+  <text x="624" y="312" fill="#111111" font-weight="bold">Code cache artifact</text>
+  <text x="624" y="332" fill="#333333">JS_WriteObject(JS_WRITE_OBJ_BYTECODE) writes it; a warm</text>
+  <text x="624" y="350" fill="#333333">start's JS_ReadObject() puts it back in realm memory</text>
+
+  <rect x="610" y="374" width="520" height="70" rx="6" fill="#f5f5f5" stroke="#9e9e9e"/>
+  <text x="624" y="396" fill="#111111" font-weight="bold">Function.prototype.toString()</text>
+  <text x="624" y="416" fill="#333333">never reads it: the wrapper is anonymous, strict and</text>
+  <text x="624" y="434" fill="#333333">called once (arguments.callee and caller throw)</text>
+
+  <rect x="610" y="458" width="520" height="88" rx="6" fill="#ffffff" stroke="#757575"/>
+  <text x="624" y="480" fill="#111111" font-weight="bold">Cost per script (probe, 24 benchmark cards)</text>
+  <text x="624" y="500" fill="#333333">function memory and artifact each + the body's length:</text>
+  <text x="624" y="518" fill="#333333">hello-world 40.8 / 43.5 KiB (main / background script),</text>
+  <text x="624" y="536" fill="#333333">gallery 216.8 / 219.2 KiB</text>
+
+  <line x1="530" y1="409" x2="606" y2="241" stroke="#c62828" stroke-width="2" marker-end="url(#redarrow)"/>
+  <line x1="530" y1="409" x2="606" y2="325" stroke="#c62828" stroke-width="2" marker-end="url(#redarrow)"/>
+  <line x1="280" y1="276" x2="280" y2="288" stroke="#444444" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="280" y1="360" x2="280" y2="372" stroke="#444444" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- legend -->
+  <rect x="30" y="572" width="1100" height="70" rx="6" fill="#ffffff" stroke="#bdbdbd" stroke-dasharray="6 4"/>
+  <rect x="46" y="588" width="16" height="16" fill="#ffffff" stroke="#c62828" stroke-width="2.5"/>
+  <text x="70" y="601" fill="#333333">Red outline and number: what this PR changes, numbered as in Review focus.</text>
+  <rect x="46" y="614" width="16" height="16" fill="#fdecea" stroke="#c62828" stroke-width="2"/>
+  <text x="70" y="627" fill="#333333">Red fill: the copy of the card body that no script can reach. Grey: context that stays as it is.</text>
+</svg>
