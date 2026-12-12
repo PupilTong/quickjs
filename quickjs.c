@@ -38116,6 +38116,34 @@ static void free_function_bytecode(JSRuntime *rt, JSFunctionBytecode *b)
     }
 }
 
+/* The functions defined at the top level are the function bytecodes in
+   the constant pool of the <eval> function. */
+void JS_StripTopLevelFunctionSource(JSContext *ctx, JSValueConst obj)
+{
+    JSFunctionBytecode *b, *b1;
+    JSValueConst func_obj;
+    int i;
+
+    func_obj = obj;
+    if (JS_VALUE_GET_TAG(obj) == JS_TAG_MODULE) {
+        JSModuleDef *m = JS_VALUE_GET_PTR(obj);
+        func_obj = m->func_obj;
+    }
+    if (JS_VALUE_GET_TAG(func_obj) != JS_TAG_FUNCTION_BYTECODE)
+        return;
+    b = JS_VALUE_GET_PTR(func_obj);
+    for(i = 0; i < b->cpool_count; i++) {
+        if (JS_VALUE_GET_TAG(b->cpool[i]) != JS_TAG_FUNCTION_BYTECODE)
+            continue;
+        b1 = JS_VALUE_GET_PTR(b->cpool[i]);
+        if (b1->has_debug) {
+            js_free(ctx, b1->debug.source);
+            b1->debug.source = NULL;
+            b1->debug.source_len = 0;
+        }
+    }
+}
+
 static __exception int js_parse_directives(JSParseState *s)
 {
     char str[20];
