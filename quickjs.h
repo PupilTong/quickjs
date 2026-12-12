@@ -999,12 +999,14 @@ void JS_SetCanBlock(JSRuntime *rt, JS_BOOL can_block);
 #define JS_STRIP_DEBUG  (1 << 1) /* strip all debug info including source code */
 void JS_SetStripInfo(JSRuntime *rt, int flags);
 int JS_GetStripInfo(JSRuntime *rt);
-/* A function whose directive prologue holds "strip own source" keeps no
-   source code, whatever the flags: Function.prototype.toString() returns
-   for it what it returns for a function compiled with JS_STRIP_SOURCE,
-   and JS_WriteObject() writes no source for it. The functions and
-   classes defined inside it keep or strip theirs as the runtime's flags
-   say. */
+/* free the source code of the functions defined at the top level of
+   'obj', a script or a module returned by JS_Eval() with
+   JS_EVAL_FLAG_COMPILE_ONLY or by JS_ReadObject(), before it is given
+   to JS_EvalFunction(). Function.prototype.toString() and
+   JS_WriteObject() then behave for these functions as if they were
+   compiled with JS_STRIP_SOURCE. The functions nested in them keep
+   their source code. */
+void JS_StripTopLevelFunctionSource(JSContext *ctx, JSValueConst obj);
 
 /* set the [IsHTMLDDA] internal slot */
 void JS_SetIsHTMLDDA(JSContext *ctx, JSValueConst obj);
