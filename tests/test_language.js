@@ -614,6 +614,52 @@ function test_function_expr_name()
     assert_throws(TypeError, f);
 }
 
+function test_strip_own_source()
+{
+    var native_code = "() {\n    [native code]\n}";
+    var r, f;
+
+    /* the functions and classes defined inside keep their source code */
+    r = (function () {
+        "strip own source";
+        "use strict";
+        function g(a) { return a + 1; }
+        class A { m() { return 1; } }
+        class B extends A { constructor() { super(); } }
+        return { g: g, A: A, B: B, arrow: (x) => x * 2,
+                 self: function () { return this; } };
+    })();
+    assert(r.g.toString(), "function g(a) { return a + 1; }");
+    assert(r.A.toString(), "class A { m() { return 1; } }");
+    assert(r.B.toString(), "class B extends A { constructor() { super(); } }");
+    assert(r.arrow.toString(), "(x) => x * 2");
+    f = r.self;
+    assert(f(), undefined, "\"use strict\" after the directive");
+
+    f = function f() { "strip own source"; return 1; };
+    assert(f.toString(), "function f" + native_code);
+    f = () => { "strip own source"; return 1; };
+    assert(f.toString(), "function f" + native_code);
+    f = class C { constructor() { "strip own source"; } };
+    assert(f.toString(), "function C" + native_code);
+    f = class C { m() { "strip own source"; } };
+    assert(f.toString(), "class C { m() { \"strip own source\"; } }");
+    assert(f.prototype.m.toString(), "function m" + native_code);
+    f = function f() { "use strict"; "strip own source"; return this; };
+    assert(f.toString(), "function f" + native_code);
+    assert(f(), undefined, "the directive after \"use strict\"");
+
+    /* not the directive */
+    f = function f() { 0; "strip own source"; };
+    assert(f.toString(), "function f() { 0; \"strip own source\"; }");
+    f = function f() { "strip own source" + 1; };
+    assert(f.toString(), "function f() { \"strip own source\" + 1; }");
+    f = function f() { "strip own source."; };
+    assert(f.toString(), "function f() { \"strip own source.\"; }");
+    f = function f() { "strip own sourc\u0065"; };
+    assert(f.toString(), "function f() { \"strip own sourc\\u0065\"; }");
+}
+
 function test_parse_semicolon()
 {
     /* 'yield' or 'await' may not be considered as a token if the
@@ -1053,6 +1099,7 @@ test_spread();
 test_function_length();
 test_argument_scope();
 test_function_expr_name();
+test_strip_own_source();
 test_parse_semicolon();
 test_optional_chaining();
 test_parse_arrow_function();
