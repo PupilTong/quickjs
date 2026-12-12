@@ -22961,8 +22961,8 @@ typedef struct JSFunctionDef {
     int line_number_last_pc;
 
     /* pc2line table */
-    uint8_t strip_debug : 1; /* strip all debug info (implies strip_source = TRUE) */
-    uint8_t strip_source : 1; /* strip only source code */
+    BOOL strip_debug : 1; /* strip all debug info (implies strip_source = TRUE) */
+    BOOL strip_source : 1; /* strip only source code */
     JSAtom filename;
     uint32_t source_pos; /* pointer in the eval() source */
     GetLineColCache *get_line_col_cache; /* XXX: could remove to save memory */
@@ -26684,7 +26684,7 @@ static __exception int js_parse_class(JSParseState *s, BOOL is_class_expr,
     put_u32(fd->byte_code.buf + ctor_cpool_offset, ctor_fd->parent_cpool_idx);
 
     /* store the class source code in the constructor. */
-    if (!ctor_fd->strip_source) {
+    if (!fd->strip_source) {
         js_free(ctx, ctor_fd->source);
         ctor_fd->source_len = s->buf_ptr - class_start_ptr;
         ctor_fd->source = js_strndup(ctx, (const char *)class_start_ptr,
@@ -38197,8 +38197,6 @@ static __exception int js_parse_directives(JSParseState *s)
         if (!strcmp(str, "use strict")) {
             s->cur_func->has_use_strict = TRUE;
             s->cur_func->js_mode |= JS_MODE_STRICT;
-        } else if (!strcmp(str, "strip own source")) {
-            s->cur_func->strip_source = TRUE;
         }
     }
     return js_parse_seek_token(s, &pos);
